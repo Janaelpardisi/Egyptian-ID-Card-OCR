@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Egyptian ID OCR — Smart Identity Extraction</title>
+  <meta name="description"
+    content="Upload an Egyptian National ID card image and instantly extract names, address, birth date, governorate and gender using AI-powered OCR." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+
+  <div class="wrapper">
+
+    <!-- ── Header ─────────────────────────────────────────────────────── -->
+    <header>
+      <div class="logo">
+        <div class="logo-icon">🪪</div>
+        <div class="logo-text">
+          <h1>Egyptian ID OCR</h1>
+          <span>AI-Powered Identity Extraction</span>
+        </div>
+      </div>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Service Online
+      </div>
+    </header>
+
+    <!-- ── Hero ───────────────────────────────────────────────────────── -->
+    <section class="hero">
+      <h2>Extract ID Data<br>in Seconds</h2>
+      <p>
+        Upload any Egyptian National ID card photo and our AI
+        pipeline will detect, crop, and extract all key information automatically.
+      </p>
+      <div class="feature-chips">
+        <span class="chip">🔍 YOLO Detection</span>
+        <span class="chip">📝 EasyOCR (Arabic)</span>
+        <span class="chip">🧠 NID Decoder</span>
+        <span class="chip">⚡ FastAPI Backend</span>
+      </div>
+    </section>
+
+    <!-- ── Upload card ─────────────────────────────────────────────────── -->
+    <section id="uploadSection" class="upload-card">
+
+      <div id="uploadZone" class="upload-zone" role="button" aria-label="Upload ID card image">
+        <span class="upload-icon" aria-hidden="true">📤</span>
+        <h3>Drag & drop your ID card image</h3>
+        <p>Supports JPG, PNG, BMP, TIFF, WEBP — max 20 MB</p>
+        <button class="btn btn-primary" type="button" onclick="document.getElementById('fileInput').click()">
+          Browse File
+        </button>
+      </div>
+
+      <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp,.tiff,.tif,.webp,.dng" />
+
+      <!-- Preview -->
+      <div id="previewWrap">
+        <img id="previewImg" alt="ID card preview" />
+        <div class="preview-toolbar">
+          <span>📎 <strong id="previewName"></strong></span>
+          <span>💾 <strong id="previewSize"></strong></span>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div id="errorBox" class="error-box">
+        <span class="err-icon">❌</span>
+        <div class="err-msg" id="errorMsg"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="submit-row">
+        <button id="analyzeBtn" class="btn btn-primary" type="button" disabled>
+          ⚡ Analyze ID Card
+        </button>
+        <button id="resetBtn" class="btn btn-outline" type="button">
+          🔄 Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- ── Loading ─────────────────────────────────────────────────────── -->
+    <section id="loadingSection" class="upload-card loading-overlay">
+      <div class="spinner"></div>
+      <div>
+        <p>Running AI pipeline, please wait…</p>
+        <span class="step-label" id="stepLabel">Initializing…</span>
+      </div>
+    </section>
+
+    <!-- ── Results ─────────────────────────────────────────────────────── -->
+    <section id="resultsSection">
+      <div class="results-header">
+        <h2>Extraction Results</h2>
+        <div class="tag-success">✓ Completed</div>
+      </div>
+
+      <div class="results-grid">
+
+        <!-- First Name -->
+        <div class="result-card">
+          <div class="card-label"><span class="card-icon">👤</span>First Name</div>
+          <div class="card-value arabic" id="resFirstName">—</div>
+        </div>
+
+        <!-- Second Name -->
+        <div class="result-card">
+          <div class="card-label"><span class="card-icon">👥</span>Second Name</div>
+          <div class="card-value arabic" id="resSecondName">—</div>
+        </div>
+
+        <!-- Full Name -->
+        <div class="result-card">
+          <div class="card-label"><span class="card-icon">🏷️</span>Full Name</div>
+          <div class="card-value arabic" id="resFullName">—</div>
+        </div>
+
+        <!-- Birth Date -->
+        <div class="result-card">
+          <div class="card-label"><span class="card-icon">🎂</span>Birth Date</div>
+          <div class="card-value" id="resBirth">—</div>
+        </div>
+
+        <!-- Governorate -->
+        <div class="result-card">
+          <div class="card-label"><span class="card-icon">🗺️</span>Governorate</div>
+          <div class="card-value" id="resGov">—</div>
+        </div>
+
+        <!-- Gender -->
+        <div class="result-card">
+          <div class="card-label"><span class="card-icon">⚧</span>Gender</div>
+          <span class="gender-badge" id="resGender">—</span>
+        </div>
+
+        <!-- Address (full width) -->
+        <div class="result-card">
+          <div class="card-label"><span class="card-icon">🏠</span>Address</div>
+          <div class="card-value arabic" id="resAddress">—</div>
+        </div>
+
+        <!-- National ID (full width) -->
+        <div class="result-card full-width">
+          <div class="card-label"><span class="card-icon">🔢</span>National ID Number</div>
+          <div class="card-value nid-value" id="resNID">—</div>
+        </div>
+
+      </div>
+
+      <!-- Re-analyse -->
+      <div style="margin-top:28px; display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-outline" type="button" onclick="resetUI()">⬅ Analyse Another</button>
+      </div>
+    </section>
+
+    <!-- ── API bar ──────────────────────────────────────────────────────── -->
+    <div class="api-bar">
+      <p><strong>Developer?</strong> Interact directly with the REST API.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="/docs" class="api-link" target="_blank">📖 Swagger UI</a>
+        <a href="/redoc" class="api-link" target="_blank">📄 ReDoc</a>
+        <a href="/api/health" class="api-link" target="_blank">💚 Health</a>
+      </div>
+    </div>
+
+    <!-- ── Footer ──────────────────────────────────────────────────────── -->
+    <footer>
+      <p>Egyptian ID OCR &mdash; Powered by YOLO &amp; EasyOCR &mdash; FastAPI Backend</p>
+    </footer>
+
+  </div><!-- /.wrapper -->
+
+  <script src="/static/js/app.js"></script>
+</body>
+
+</html>

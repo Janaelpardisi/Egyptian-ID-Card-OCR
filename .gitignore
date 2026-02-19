@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Temp files
+temp/
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# EasyOCR model cache (large files — download on first run)
+easyocr_models/
+
+# YOLO model weights (large binary files — add separately via Git LFS or release assets)
+*.pt
+
+# Logs
+*.log
