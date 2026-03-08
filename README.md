@@ -163,4 +163,4 @@ The REST API is fully documented via Swagger UI.
 
 ---
 
-<p align="center">Made with Jana ❤️ — Egyptian ID OCR</p>
+<p align="center">Made with Jana Ashraf </p>
